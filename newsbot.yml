@@ -1,0 +1,57 @@
+name: newsbot
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # news check every 5 min (GitHub often runs it late)
+    - cron: "27 0 * * *"    # morning digest ~08:27 SGT
+    - cron: "27 13 * * *"   # evening digest ~21:27 SGT
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: "Send a digest now"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: newsbot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check news
+        if: github.event.schedule == '*/5 * * * *' || (github.event_name == 'workflow_dispatch' && !inputs.digest)
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+        run: python newsbot.py
+
+      - name: Send digest
+        if: github.event.schedule == '27 0 * * *' || github.event.schedule == '27 13 * * *' || (github.event_name == 'workflow_dispatch' && inputs.digest)
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python newsbot.py --digest
+
+      - name: Save log and state
+        run: |
+          git config user.name "newsbot"
+          git config user.email "newsbot@users.noreply.github.com"
+          git add state log || true
+          if git diff --cached --quiet; then echo "nothing to save"; exit 0; fi
+          git commit -m "newsbot: update log"
+          git pull --rebase
+          git push

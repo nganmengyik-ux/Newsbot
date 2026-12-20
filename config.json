@@ -1,0 +1,218 @@
+{
+  "timezone": "Asia/Singapore",
+  "quiet_hours": [
+    "01:00",
+    "08:30"
+  ],
+  "max_age_hours": 6,
+  "push_score": 5,
+  "digest_score": 2,
+  "tickers": {
+    "MU": {
+      "names": [
+        "Micron"
+      ],
+      "extra_queries": [
+        "HBM memory prices",
+        "DRAM prices",
+        "chip export controls China"
+      ]
+    },
+    "NVDA": {
+      "names": [
+        "Nvidia"
+      ],
+      "extra_queries": [
+        "chip export controls China",
+        "AI chip ban"
+      ]
+    },
+    "MRNA": {
+      "names": [
+        "Moderna"
+      ],
+      "extra_queries": [
+        "FDA vaccine",
+        "ACIP vaccine",
+        "mRNA vaccine policy"
+      ]
+    },
+    "ANT": {
+      "names": [
+        "Anthropic"
+      ],
+      "extra_queries": [
+        "Claude AI model launch",
+        "OpenAI launch"
+      ]
+    },
+    "SPCX": {
+      "names": [
+        "SpaceX"
+      ],
+      "extra_queries": [
+        "Starship launch",
+        "Starlink deal"
+      ]
+    }
+  },
+  "strong_words": [
+    "earnings",
+    "guidance",
+    "outlook",
+    "forecast",
+    "beats",
+    "misses",
+    "miss",
+    "beat",
+    "revenue",
+    "profit warning",
+    "downgrade",
+    "upgrade",
+    "price target",
+    "fda",
+    "approval",
+    "approves",
+    "approved",
+    "rejects",
+    "rejected",
+    "complete response letter",
+    "clinical hold",
+    "trial results",
+    "phase 3",
+    "recall",
+    "export",
+    "ban",
+    "restriction",
+    "restrictions",
+    "sanction",
+    "sanctions",
+    "tariff",
+    "tariffs",
+    "acquire",
+    "acquisition",
+    "merger",
+    "buyout",
+    "takeover",
+    "contract",
+    "offering",
+    "secondary",
+    "dilution",
+    "lockup",
+    "lock-up",
+    "buyback",
+    "lawsuit",
+    "sued",
+    "probe",
+    "investigation",
+    "subpoena",
+    "antitrust",
+    "halt",
+    "halted",
+    "resigns",
+    "steps down",
+    "fired",
+    "layoffs",
+    "explosion",
+    "explodes",
+    "failure",
+    "fails",
+    "crash",
+    "outage",
+    "breach",
+    "nasdaq-100",
+    "s&p 500",
+    "inclusion",
+    "stock split",
+    "deal to",
+    "signs deal",
+    "investment in",
+    "merger talks"
+  ],
+  "big_words": [
+    "halt",
+    "halted",
+    "complete response letter",
+    "clinical hold",
+    "rejects",
+    "approves",
+    "export ban",
+    "export controls",
+    "sanctions",
+    "acquisition",
+    "acquire",
+    "merger",
+    "buyout",
+    "takeover",
+    "offering",
+    "profit warning",
+    "cuts guidance",
+    "raises guidance",
+    "resigns",
+    "steps down",
+    "explodes",
+    "explosion",
+    "investigation",
+    "subpoena"
+  ],
+  "junk_words": [
+    "stocks to buy",
+    "stock to buy",
+    "should you buy",
+    "better buy",
+    "is it too late",
+    "here's why",
+    "heres why",
+    "motley fool",
+    "fool.com",
+    "zacks",
+    "top stocks",
+    "millionaire",
+    "could make you",
+    "shares rose",
+    "shares fell",
+    "stock rises",
+    "stock falls",
+    "stock is up",
+    "stock is down",
+    "trading higher",
+    "trading lower",
+    "what's going on",
+    "whats going on",
+    "options activity",
+    "unusual options",
+    "price prediction",
+    "forecast 2030",
+    "dividend",
+    "etf"
+  ],
+  "trusted_sources": [
+    "reuters",
+    "bloomberg",
+    "wsj",
+    "wall street journal",
+    "financial times",
+    "cnbc",
+    "ap news",
+    "associated press",
+    "sec.gov",
+    "fda"
+  ],
+  "edgar_push_forms": [
+    "8-K",
+    "6-K",
+    "S-1",
+    "S-3",
+    "424B4",
+    "424B5",
+    "SC 13D",
+    "SC TO-T"
+  ],
+  "edgar_digest_forms": [
+    "4",
+    "10-Q",
+    "10-K",
+    "SC 13G",
+    "144"
+  ]
+}
