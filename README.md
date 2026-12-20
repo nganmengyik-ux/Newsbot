@@ -31,6 +31,9 @@ Repo → Settings → Secrets and variables → Actions → New repository secre
 - `TELEGRAM_CHAT_ID` = your chat id
 - `SEC_CONTACT` (optional but recommended) = your name and an email, e.g. `Jane Tan jane@gmail.com`.
   SEC blocks automated requests without one. Without it, SEC filings are skipped.
+- `ANTHROPIC_API_KEY` (optional, paid, ~US$0.50/month) = key from console.anthropic.com.
+  Adds a 2-line AI synopsis (what happened, likely effect, bullish/bearish) to each alert and digest line.
+  Model and effort are set under `ai` in `config.json`.
 - `FINNHUB_KEY` (optional) = free key from finnhub.io; adds more headlines and "% today" on alerts
 
 ### 4. Start it

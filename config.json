@@ -16,7 +16,8 @@
         "HBM memory prices",
         "DRAM prices",
         "chip export controls China"
-      ]
+      ],
+      "about": "memory chips: DRAM, HBM, NAND"
     },
     "NVDA": {
       "names": [
@@ -25,7 +26,8 @@
       "extra_queries": [
         "chip export controls China",
         "AI chip ban"
-      ]
+      ],
+      "about": "AI GPUs and data-center chips"
     },
     "MRNA": {
       "names": [
@@ -35,7 +37,8 @@
         "FDA vaccine",
         "ACIP vaccine",
         "mRNA vaccine policy"
-      ]
+      ],
+      "about": "mRNA vaccines and drugs"
     },
     "ANT": {
       "names": [
@@ -44,7 +47,8 @@
       "extra_queries": [
         "Claude AI model launch",
         "OpenAI launch"
-      ]
+      ],
+      "about": "AI lab behind the Claude models, listed on Nasdaq late 2026"
     },
     "SPCX": {
       "names": [
@@ -53,7 +57,8 @@
       "extra_queries": [
         "Starship launch",
         "Starlink deal"
-      ]
+      ],
+      "about": "rockets, Starship and Starlink satellite internet, listed on Nasdaq mid 2026"
     }
   },
   "strong_words": [
@@ -127,7 +132,21 @@
     "deal to",
     "signs deal",
     "investment in",
-    "merger talks"
+    "merger talks",
+    "trial",
+    "study",
+    "data",
+    "phase 1",
+    "phase 2",
+    "interim",
+    "endpoint",
+    "readout",
+    "topline",
+    "efficacy",
+    "survival",
+    "breakthrough",
+    "positive results",
+    "vaccine"
   ],
   "big_words": [
     "halt",
@@ -153,7 +172,19 @@
     "explodes",
     "explosion",
     "investigation",
-    "subpoena"
+    "subpoena",
+    "primary endpoint",
+    "met primary",
+    "meets main goal",
+    "met main goal",
+    "main goal",
+    "interim analysis",
+    "topline results",
+    "positive interim",
+    "fails trial",
+    "failed trial",
+    "phase 3 results",
+    "succeeds in"
   ],
   "junk_words": [
     "stocks to buy",
@@ -229,5 +260,22 @@
     "10-K",
     "SC 13G",
     "144"
+  ],
+  "ai": {
+    "enabled": true,
+    "model": "claude-haiku-5-5",
+    "effort": "low"
+  },
+  "paywalled_sources": [
+    "bloomberg",
+    "wsj",
+    "wall street journal",
+    "financial times",
+    "ft.com",
+    "barron",
+    "the information",
+    "investor's business daily",
+    "the economist",
+    "nikkei"
   ]
 }

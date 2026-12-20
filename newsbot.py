@@ -241,6 +241,11 @@ def score_item(item, ticker, cfg):
         score += 2 + min(len(strong) - 1, 2)
     if big:
         score += 3
+    # A headline that reports a big price move ("soars 28%") means something big happened.
+    m = re.search(r"\b(soar|surge|skyrocket|jump|spike|rall|plunge|tumble|crash|sink|slump|sank)\w*\D{0,25}?(\d+(?:\.\d+)?)\s?%", title)
+    if m and float(m.group(2)) >= 7:
+        score += 3
+        reason = f"{m.group(1)} {m.group(2)}%"
     if about_company:
         score += 1
     else:
@@ -250,7 +255,7 @@ def score_item(item, ticker, cfg):
         score += 1
     if not about_company and not trusted:
         score = min(score, cfg["push_score"] - 1)  # sector/topic news: digest only
-    reason = ", ".join((big or strong)[:3])
+    reason = locals().get("reason") or ", ".join((big or strong)[:3])
     return score, False, reason
 
 
@@ -277,13 +282,109 @@ def send_telegram(text, dry_run):
         return False
 
 
-def fmt_alert(row, tz, change=None):
+def fmt_alert(row, tz, change=None, ai=None, locked=False):
     t = dt.datetime.fromisoformat(row["time_utc"]).astimezone(tz).strftime("%H:%M SGT")
     icon = "🚨" if int(row["score"]) >= 8 else "🔴"
     move = f" · {change:+.1f}% today" if change is not None else ""
+    lock = " 🔒paywall" if locked else ""
     return (f"{icon} <b>{row['ticker']}</b> {row['score']}/10 · {t}{move}\n"
-            f"{html.escape(re.sub(r'\s+-\s+[^-]{2,60}$', '', row['title'])[:160])}\n"
-            f"<a href=\"{html.escape(row['url'], quote=True)}\">{html.escape(row['source'][:30])}</a>")
+            f"<b>{html.escape(re.sub(r'\s+-\s+[^-]{2,60}$', '', row['title'])[:160])}</b>\n"
+            + fmt_ai(ai) +
+            f"<a href=\"{html.escape(row['url'], quote=True)}\">{html.escape(row['source'][:30])}</a>{lock}")
+
+
+# ---------------------------------------------------------------- AI synopsis
+# Optional: set the ANTHROPIC_API_KEY secret to add a short synopsis and likely
+# stock impact to each alert and digest line. Without the key the bot works as before.
+AI_SYSTEM = (
+    "You brief a retail stock trader in Singapore who reads on a phone. For each news item, "
+    "say in plain words what happened and how it could move the named stock in the next few days. "
+    "Use only the headline, summary and related headlines given; if they don't say enough, say so "
+    "and set direction to unclear. Never invent numbers or facts. No buy/sell advice. "
+    "Keep each field under 25 words."
+)
+ITEM_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "what": {"type": "string", "description": "What happened, one sentence"},
+        "impact": {"type": "string", "description": "Likely effect on the stock and why, one sentence"},
+        "direction": {"type": "string", "enum": ["bullish", "bearish", "mixed", "unclear"]},
+        "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
+    },
+    "required": ["what", "impact", "direction", "confidence"],
+    "additionalProperties": False,
+}
+DIR_ICON = {"bullish": "📈", "bearish": "📉", "mixed": "↔️", "unclear": "❔"}
+
+
+def ai_client(cfg):
+    if not os.environ.get("ANTHROPIC_API_KEY") or not cfg.get("ai", {}).get("enabled", True):
+        return None
+    try:
+        import anthropic
+    except ImportError:
+        print("anthropic package not installed; skipping AI synopsis", file=sys.stderr)
+        return None
+    return anthropic.Anthropic(timeout=60.0)
+
+
+def ai_call(client, cfg, prompt, schema, max_tokens):
+    """One Claude request with JSON output. Returns parsed dict, or None on any failure."""
+    try:
+        resp = client.messages.create(
+            model=cfg["ai"]["model"],
+            max_tokens=max_tokens,
+            system=AI_SYSTEM,
+            messages=[{"role": "user", "content": prompt}],
+            output_config={"effort": cfg["ai"].get("effort", "low"),
+                           "format": {"type": "json_schema", "schema": schema}},
+        )
+        if resp.stop_reason in ("refusal", "max_tokens"):
+            print(f"AI stopped: {resp.stop_reason}", file=sys.stderr)
+            return None
+        text = next(b.text for b in resp.content if b.type == "text")
+        return json.loads(text)
+    except Exception as e:  # never let the AI step block an alert
+        print(f"AI synopsis failed: {e}", file=sys.stderr)
+        return None
+
+
+def ticker_line(cfg, tk):
+    info = cfg["tickers"][tk]
+    return f"{tk} = {info['names'][0]}" + (f" ({info['about']})" if info.get("about") else "")
+
+
+def ai_alert(client, cfg, row, summary, related):
+    prompt = (f"Stock: {ticker_line(cfg, row['ticker'])}\n"
+              f"Headline: {row['title']}\nSource: {row['source']}\n"
+              f"Summary: {summary or '(none)'}\n"
+              "Related headlines:\n" + ("\n".join(f"- {t}" for t in related[:6]) or "(none)"))
+    return ai_call(client, cfg, prompt, ITEM_SCHEMA, 2048)
+
+
+def ai_digest(client, cfg, rows):
+    schema = {"type": "object", "properties": {"items": {"type": "array", "items": ITEM_SCHEMA}},
+              "required": ["items"], "additionalProperties": False}
+    lines = [f"{i + 1}. [{ticker_line(cfg, r['ticker'])}] {r['title']} ({r['source']})"
+             for i, r in enumerate(rows)]
+    prompt = ("Brief each numbered item, in the same order, one entry per item:\n" + "\n".join(lines))
+    out = ai_call(client, cfg, prompt, schema, 8000)
+    if not out or len(out.get("items", [])) != len(rows):
+        return None
+    return out["items"]
+
+
+def fmt_ai(ai):
+    if not ai:
+        return ""
+    icon = DIR_ICON.get(ai["direction"], "❔")
+    return (f"📝 {html.escape(ai['what'])}\n"
+            f"{icon} <b>{ai['direction'].capitalize()}</b> ({ai['confidence']}): {html.escape(ai['impact'])}\n")
+
+
+def is_paywalled(cfg, source):
+    s = source.lower()
+    return any(p in s for p in cfg.get("paywalled_sources", []))
 
 
 # ---------------------------------------------------------------- log
@@ -373,7 +474,7 @@ def run(dry_run=False):
     errors = []
     max_age = dt.timedelta(hours=cfg["max_age_hours"])
 
-    new_rows, to_push = [], []
+    new_rows, to_push, summaries = [], [], {}
     for tk, it in collect(cfg, errors):
         if not it["title"]:
             continue
@@ -397,6 +498,7 @@ def run(dry_run=False):
             "source": it.get("source", ""), "title": it["title"], "url": it["url"], "key": key,
         }
         new_rows.append(row)
+        summaries[key] = re.sub(r"\s+", " ", it.get("summary", "")).strip()[:600]
         if push:
             to_push.append(row)
 
@@ -411,6 +513,7 @@ def run(dry_run=False):
     recent_path = os.path.join(STATE_DIR, "recent_pushed.json")
     day_ago = (now - dt.timedelta(hours=24)).isoformat()
     recent = [r for r in load_json(recent_path, []) if r["t"] >= day_ago]
+    client = ai_client(cfg) if to_push else None
     for row in sorted(to_push, key=lambda r: -int(r["score"])):
         story = row["key"]
         words = title_words(row["title"])
@@ -421,7 +524,13 @@ def run(dry_run=False):
         pushed_stories.add(story)
         recent.append({"t": now.isoformat(), "w": sorted(words)})
         change = finnhub_change(row["ticker"], key_env) if key_env else None
-        if not send_telegram(fmt_alert(row, tz, change), dry_run):
+        ai = None
+        if client:
+            related = [r["title"] for r in new_rows
+                       if r is not row and similar(words, title_words(r["title"])) >= 0.3]
+            ai = ai_alert(client, cfg, row, summaries.get(row["key"], ""), related)
+        locked = is_paywalled(cfg, row["source"])
+        if not send_telegram(fmt_alert(row, tz, change, ai, locked), dry_run):
             row["action"] = "digest"  # retry later in the digest
 
     # Forget 'seen' keys older than 3 days so the file stays small.
@@ -447,17 +556,30 @@ def digest(dry_run=False):
     if not pending:
         send_telegram("🗞 News digest: nothing notable since the last digest.", dry_run)
         return
-    # One line per story, best first, max 15 lines to keep it phone-sized.
-    seen_keys, lines = set(), []
+    # One entry per story, best first; at most 10 (with synopsis) or 15 lines to stay phone-sized.
+    seen_keys, picked = set(), []
     for r in sorted(pending, key=lambda r: (-int(r["score"]), r["time_utc"])):
         if r["key"] in seen_keys:
             continue
         seen_keys.add(r["key"])
+        picked.append(r)
+    client = ai_client(cfg)
+    limit = 10 if client else 15
+    shown = picked[:limit]
+    briefs = ai_digest(client, cfg, shown) if client else None
+    lines = []
+    for i, r in enumerate(shown):
         t = dt.datetime.fromisoformat(r["time_utc"]).astimezone(tz).strftime("%d %b %H:%M")
-        lines.append(f"• <b>{r['ticker']}</b> {r['score']} · {t} · "
-                     f"<a href=\"{html.escape(r['url'], quote=True)}\">{html.escape(r['title'][:110])}</a>")
-    extra = len(lines) - 15
-    text = "🗞 <b>News digest</b>\n" + "\n".join(lines[:15])
+        lock = " 🔒" if is_paywalled(cfg, r["source"]) else ""
+        title = re.sub(r"\s+-\s+[^-]{2,60}$", "", r["title"])[:110]
+        line = (f"• <b>{r['ticker']}</b> {r['score']} · {t} · "
+                f"<a href=\"{html.escape(r['url'], quote=True)}\">{html.escape(title)}</a>{lock}")
+        if briefs:
+            b = briefs[i]
+            line += f"\n   {DIR_ICON.get(b['direction'], '❔')} {html.escape(b['impact'])}"
+        lines.append(line)
+    extra = len(picked) - len(shown)
+    text = "🗞 <b>News digest</b>\n" + "\n".join(lines)
     if extra > 0:
         text += f"\n…and {extra} more in the log"
     if send_telegram(text, dry_run) and not dry_run:
