@@ -92,7 +92,20 @@ def story_key(title):
 def has_word(text, word):
     if " " in word or not word.isalnum():
         return word in text
-    return re.search(r"\b" + re.escape(word) + r"\b", text) is not None
+    # Words of 5+ letters also match longer forms ("subpoena" -> "subpoenaed").
+    end = "" if len(word) >= 5 else r"\b"
+    return re.search(r"\b" + re.escape(word) + end, text) is not None
+
+
+def title_words(title):
+    return {w for w in norm_title(title).split() if len(w) > 3}
+
+
+def similar(a, b):
+    """Share of overlapping words between two titles (0-1)."""
+    if not a or not b:
+        return 0.0
+    return len(a & b) / min(len(a), len(b))
 
 
 # ---------------------------------------------------------------- sources
@@ -232,8 +245,11 @@ def score_item(item, ticker, cfg):
         score += 1
     else:
         score -= 1  # topic query hit that doesn't name the company
-    if any(t in src for t in cfg["trusted_sources"]):
+    trusted = any(t in src for t in cfg["trusted_sources"])
+    if trusted:
         score += 1
+    if not about_company and not trusted:
+        score = min(score, cfg["push_score"] - 1)  # sector/topic news: digest only
     reason = ", ".join((big or strong)[:3])
     return score, False, reason
 
@@ -266,7 +282,7 @@ def fmt_alert(row, tz, change=None):
     icon = "🚨" if int(row["score"]) >= 8 else "🔴"
     move = f" · {change:+.1f}% today" if change is not None else ""
     return (f"{icon} <b>{row['ticker']}</b> {row['score']}/10 · {t}{move}\n"
-            f"{html.escape(row['title'][:160])}\n"
+            f"{html.escape(re.sub(r'\s+-\s+[^-]{2,60}$', '', row['title'])[:160])}\n"
             f"<a href=\"{html.escape(row['url'], quote=True)}\">{html.escape(row['source'][:30])}</a>")
 
 
@@ -392,12 +408,18 @@ def run(dry_run=False):
 
     pushed_stories = set()
     key_env = os.environ.get("FINNHUB_KEY")
+    recent_path = os.path.join(STATE_DIR, "recent_pushed.json")
+    day_ago = (now - dt.timedelta(hours=24)).isoformat()
+    recent = [r for r in load_json(recent_path, []) if r["t"] >= day_ago]
     for row in sorted(to_push, key=lambda r: -int(r["score"])):
         story = row["key"]
-        if story in pushed_stories:  # same story matched two tickers' queries
-            row["action"] = "dup"
+        words = title_words(row["title"])
+        if story in pushed_stories or any(similar(words, set(r["w"])) >= 0.5 for r in recent):
+            # Same story already sent (another headline or ticker): keep it for the digest.
+            row["action"] = "dup" if story in pushed_stories else "digest"
             continue
         pushed_stories.add(story)
+        recent.append({"t": now.isoformat(), "w": sorted(words)})
         change = finnhub_change(row["ticker"], key_env) if key_env else None
         if not send_telegram(fmt_alert(row, tz, change), dry_run):
             row["action"] = "digest"  # retry later in the digest
@@ -406,6 +428,7 @@ def run(dry_run=False):
     cutoff = (now - dt.timedelta(days=3)).isoformat()
     seen = {k: v for k, v in seen.items() if v >= cutoff}
     if not dry_run:
+        save_json(recent_path, recent)
         save_json(SEEN_PATH, seen)
         if new_rows:
             append_log(new_rows)
