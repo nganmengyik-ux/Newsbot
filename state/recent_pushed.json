@@ -1,18 +1,5 @@
 [
  {
-  "t": "2026-12-20T14:29:56.580324+00:00",
-  "w": [
-   "chips",
-   "controls",
-   "export",
-   "head",
-   "house",
-   "pass",
-   "senate",
-   "votes"
-  ]
- },
- {
   "t": "2026-12-20T16:19:14.089179+00:00",
   "w": [
    "chip",
@@ -240,6 +227,22 @@
    "nvidia",
    "their",
    "told"
+  ]
+ },
+ {
+  "t": "2026-12-21T14:33:01.627303+00:00",
+  "w": [
+   "2027",
+   "drive",
+   "earnings",
+   "expected",
+   "forecast",
+   "grow",
+   "micron",
+   "nvidia",
+   "percentage",
+   "points",
+   "with"
   ]
  }
 ]
