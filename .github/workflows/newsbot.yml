@@ -1,5 +1,10 @@
 name: newsbot
 
+# Backup runner. While the Oracle server is running (it saves state/heartbeat.json
+# every 10 min) the scheduled runs here only check that and stop. If the server
+# goes silent for 30 min, GitHub runs the bot as before and sends one warning.
+# Before the server exists, GitHub simply runs the bot.
+
 on:
   schedule:
     - cron: "*/5 * * * *"   # news check every 5 min (GitHub often runs it late)
@@ -26,15 +31,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Is the Oracle server running?
+        id: server
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 newsbot.py --server-check
+
       - uses: actions/setup-python@v5
+        if: steps.server.outputs.alive != 'true' || github.event_name == 'workflow_dispatch'
         with:
           python-version: "3.12"
 
       - name: Install Claude SDK (only used if ANTHROPIC_API_KEY is set)
+        if: steps.server.outputs.alive != 'true' || github.event_name == 'workflow_dispatch'
         run: pip install --quiet anthropic
 
       - name: Check news
-        if: github.event.schedule == '*/5 * * * *' || (github.event_name == 'workflow_dispatch' && !inputs.digest)
+        if: (steps.server.outputs.alive != 'true' && github.event.schedule == '*/5 * * * *') || (github.event_name == 'workflow_dispatch' && !inputs.digest)
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -44,7 +58,7 @@ jobs:
         run: python newsbot.py
 
       - name: Send digest
-        if: github.event.schedule == '27 0 * * *' || github.event.schedule == '27 13 * * *' || (github.event_name == 'workflow_dispatch' && inputs.digest)
+        if: (steps.server.outputs.alive != 'true' && (github.event.schedule == '27 0 * * *' || github.event.schedule == '27 13 * * *')) || (github.event_name == 'workflow_dispatch' && inputs.digest)
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -52,11 +66,12 @@ jobs:
         run: python newsbot.py --digest
 
       - name: Save log and state
+        if: steps.server.outputs.alive != 'true' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "newsbot"
           git config user.email "newsbot@users.noreply.github.com"
           git add state log || true
           if git diff --cached --quiet; then echo "nothing to save"; exit 0; fi
           git commit -m "newsbot: update log"
-          git pull --rebase
+          git pull --rebase -X theirs
           git push
