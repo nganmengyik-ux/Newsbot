@@ -108,6 +108,25 @@ def has_word(text, word):
     return re.search(r"\b" + re.escape(word) + end, text) is not None
 
 
+# Words that describe WHAT happened. Same-story suppression only holds back a
+# headline when it adds no new event word to an earlier alert, so "FDA grants
+# priority review" still alerts after an earlier "trial results" alert.
+GENERIC_EVENT = {"trial", "study", "data", "vaccine", "efficacy", "survival", "phase 1", "phase 2"}
+EVENT_SYNONYMS = {"approval": "fda", "approves": "fda", "approved": "fda", "fda approval": "fda",
+                  "fda grants": "fda", "fda accepts": "fda"}
+
+
+def strip_source(title):
+    """'Big news - Endpoints News' -> 'Big news' (outlet names can look like event words)."""
+    return re.sub(r"\s+-\s+[^-]{2,60}$", "", title)
+
+
+def event_words(title, cfg):
+    t = strip_source(title).lower()
+    return {EVENT_SYNONYMS.get(w, w) for w in cfg["big_words"] + cfg["strong_words"]
+            if w not in GENERIC_EVENT and has_word(t, w)}
+
+
 def title_words(title):
     return {w for w in norm_title(title).split() if len(w) > 3}
 
@@ -308,8 +327,9 @@ def price_move(ticker):
 # ---------------------------------------------------------------- scoring
 def score_item(item, ticker, cfg):
     """Return (score, must_push, reason). Higher score = more likely to move price."""
-    text = (item["title"] + " " + item.get("summary", "")[:300]).lower()
-    title = item["title"].lower()
+    full_title = item["title"].lower()
+    title = strip_source(item["title"]).lower()
+    text = (title + " " + item.get("summary", "")[:300]).lower()
     src = item.get("source", "").lower()
 
     if item.get("kind") == "halt":
@@ -322,7 +342,7 @@ def score_item(item, ticker, cfg):
             return 3, False, f"SEC {form}"
         return 1, False, f"SEC {form}"
 
-    if any(has_word(title, j) or j in src for j in cfg["junk_words"]):
+    if any(has_word(full_title, j) or j in src for j in cfg["junk_words"]):
         return 0, False, "junk"
 
     names = [n.lower() for n in cfg["tickers"][ticker]["names"]]
@@ -622,18 +642,29 @@ def run(dry_run=False):
     pushed_stories = set()
     key_env = os.environ.get("FINNHUB_KEY")
     recent_path = os.path.join(STATE_DIR, "recent_pushed.json")
-    day_ago = (now - dt.timedelta(hours=24)).isoformat()
-    recent = [r for r in load_json(recent_path, []) if r["t"] >= day_ago]
+    window = (now - dt.timedelta(hours=12)).isoformat()  # same-story memory: 12 h
+    two_h_ago = (now - dt.timedelta(hours=2)).isoformat()
+    recent = [r for r in load_json(recent_path, []) if r["t"] >= window]
     client = ai_client(cfg) if to_push else None
     for row in sorted(to_push, key=lambda r: -int(r["score"])):
         story = row["key"]
-        words = title_words(row["title"])
-        if story in pushed_stories or any(similar(words, set(r["w"])) >= 0.5 for r in recent):
+        words = title_words(strip_source(row["title"]))
+        events = event_words(row["title"], cfg)
+
+        def same_story(r):
+            # Similar headline that adds no new event word...
+            if similar(words, set(r["w"])) >= 0.5 and events <= set(r.get("e", [])):
+                return True
+            # ...or the same stock, same kind of event, alerted in the last 2 hours.
+            return (r.get("tk") == row["ticker"] and r["t"] >= two_h_ago
+                    and bool(events & set(r.get("e", []))))
+
+        if story in pushed_stories or any(same_story(r) for r in recent):
             # Same story already sent (another headline or ticker): keep it for the digest.
             row["action"] = "dup" if story in pushed_stories else "digest"
             continue
         pushed_stories.add(story)
-        recent.append({"t": now.isoformat(), "w": sorted(words)})
+        recent.append({"t": now.isoformat(), "w": sorted(words), "e": sorted(events), "tk": row["ticker"]})
         change = price_move(row["ticker"])
         ai = None
         if client:

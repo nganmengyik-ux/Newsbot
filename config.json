@@ -184,7 +184,18 @@
     "fails trial",
     "failed trial",
     "phase 3 results",
-    "succeeds in"
+    "succeeds in",
+    "priority review",
+    "pdufa",
+    "action date",
+    "accelerated approval",
+    "breakthrough therapy",
+    "fast track",
+    "accepts application",
+    "fda accepts",
+    "fda grants",
+    "fda approval",
+    "approval decision"
   ],
   "junk_words": [
     "stocks to buy",
@@ -230,7 +241,17 @@
     "shattered.io",
     "crypto briefing",
     "altcoin buzz",
-    "ad hoc news"
+    "ad hoc news",
+    "market report",
+    "market size",
+    "cagr",
+    "market research",
+    "research report",
+    "forecast period",
+    "industry report",
+    "market analysis",
+    "market forecast",
+    "market insights"
   ],
   "trusted_sources": [
     "reuters",
