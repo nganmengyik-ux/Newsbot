@@ -52,3 +52,31 @@ Repo → Settings → Secrets and variables → Actions → New repository secre
   ("stocks to buy", price recaps) is dropped.
 - Keyword scoring is noisier than an AI filter. Tune `strong_words`, `big_words`,
   `junk_words` in `config.json` after a few weeks.
+
+## Optional: 1-minute checks on a free Oracle server
+
+GitHub runs the bot every 5 minutes, often 5-15 minutes late. A free Oracle
+Cloud server can run it every minute instead.
+
+1. Upload `oracle_setup.sh` and the latest `newsbot.py` to the top level of the
+   repo, and replace `.github/workflows/newsbot.yml` with the new version.
+2. Create a GitHub token: Settings > Developer settings > Fine-grained tokens >
+   Generate new token. Under Repository access pick Only select repositories,
+   then Newsbot. Under Permissions set Contents to Read and write.
+3. Create an Ubuntu 24.04 server on Oracle Cloud (Always Free shape), connect to
+   it with SSH, and run:
+
+       curl -fsSL https://raw.githubusercontent.com/nganmengyik-ux/Newsbot/main/oracle_setup.sh -o setup.sh && bash setup.sh
+
+   It asks for your keys (hidden while you type), sends a Telegram test
+   message, and starts the bot as a service.
+
+Once the server is running, GitHub becomes the backup. Every 5 minutes it
+checks `state/heartbeat.json`, which the server saves every 10 minutes. If the
+server has been silent for 30 minutes, GitHub runs the bot itself and sends
+you one warning.
+
+Server commands:
+- `sudo systemctl status newsbot`: is it running?
+- `journalctl -u newsbot -n 50`: show the last 50 log lines.
+- Re-run `bash setup.sh` to change your keys.

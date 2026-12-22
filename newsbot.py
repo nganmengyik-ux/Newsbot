@@ -4,6 +4,11 @@ Runs once per call (GitHub Actions calls it every 5 minutes):
   python newsbot.py            -> fetch news, push big items to Telegram now
   python newsbot.py --digest   -> send a digest of medium items not yet sent
   python newsbot.py --dry-run  -> print instead of sending
+Server mode (Oracle free server, see oracle_setup.sh):
+  python newsbot.py --loop     -> check every minute, send digests, save the
+                                  log to GitHub every 10 min
+  python newsbot.py --hello    -> send a test message
+  python newsbot.py --server-check -> (GitHub) is the server alive?
 
 Standard library only. Needs env vars TELEGRAM_TOKEN and TELEGRAM_CHAT_ID
 (and optionally FINNHUB_KEY for extra headlines and price moves).
@@ -17,6 +22,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -29,6 +35,11 @@ STATE_DIR = os.path.join(HERE, "state")
 SEEN_PATH = os.path.join(STATE_DIR, "seen.json")
 CIK_PATH = os.path.join(STATE_DIR, "ciks.json")
 LOG_PATH = os.path.join(HERE, "log", "news_log.csv")
+HEALTH_PATH = os.path.join(STATE_DIR, "health.json")
+SERVER_PATH = os.path.join(STATE_DIR, "server.json")
+HEARTBEAT_PATH = os.path.join(STATE_DIR, "heartbeat.json")
+SYNC_EVERY = 600          # server saves log/state to GitHub every 10 min
+SERVER_STALE = 30 * 60    # GitHub takes over if the server is silent this long
 LOG_FIELDS = ["time_utc", "ticker", "score", "action", "source", "title", "url", "key"]
 UA = "newsbot/1.0 (personal news alerts)"
 # SEC blocks requests without a contact in the User-Agent ("Name email"). Set the
@@ -203,12 +214,95 @@ def finnhub_news(ticker, key):
     return out
 
 
+def _ny_session(ts, ny):
+    t = dt.datetime.fromtimestamp(ts, ny)
+    hm = t.hour * 60 + t.minute
+    if t.weekday() >= 5:
+        return t, "closed"
+    if 4 * 60 <= hm < 9 * 60 + 30:
+        return t, "pre"
+    if 9 * 60 + 30 <= hm < 16 * 60:
+        return t, "regular"
+    if 16 * 60 <= hm < 20 * 60:
+        return t, "post"
+    return t, "overnight"
+
+
+def yahoo_move(ticker):
+    """Latest price move including pre-market and after-hours (Yahoo chart data, free).
+
+    Returns a short label such as 'Pre-mkt -1.7% vs Fri close' or None if unavailable.
+    Yahoo has no overnight-session (8pm-4am ET) prices, so at those times the label says
+    the market is shut and shows the last after-hours trade instead.
+    """
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(ticker)}"
+           "?interval=1m&range=1d&includePrePost=true")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; newsbot/1.0)"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        res = json.loads(r.read())["chart"]["result"][0]
+    meta = res["meta"]
+    closes = res.get("indicators", {}).get("quote", [{}])[0].get("close") or []
+    stamps = res.get("timestamp") or []
+    last = next(((stamps[i], c) for i in range(len(closes) - 1, -1, -1)
+                 if (c := closes[i]) is not None), None)
+    if not last:
+        return None
+    ny = ZoneInfo("America/New_York")
+    ts, price = last
+    when, session = _ny_session(ts, ny)
+    stale = time.time() - ts > 20 * 60
+    reg_price = meta.get("regularMarketPrice")
+    reg_time = meta.get("regularMarketTime") or 0
+    reg_day = dt.datetime.fromtimestamp(reg_time, ny).strftime("%a")
+    day_pct = meta.get("regularMarketChangePercent")
+    if session == "regular":
+        prev = meta.get("previousClose")
+        if not prev:
+            return None
+        pct = (price / prev - 1) * 100
+        label = f"Today {pct:+.1f}%"
+    elif session in ("pre", "post"):
+        if not reg_price:
+            return None
+        pct = (price / reg_price - 1) * 100
+        name = "Pre-mkt" if session == "pre" else "After-hrs"
+        label = f"{name} {pct:+.1f}% vs {reg_day} close"
+        if session == "post" and day_pct is not None and not stale:
+            label += f" (day {day_pct:+.1f}%)"
+    else:
+        return None
+    if stale:
+        at = when.strftime("%a %-I:%M") + when.strftime("%p").lower()
+        label = f"Overnight/closed, no live price · last trade {at} ET: {label}"
+    return label
+
+
 def finnhub_change(ticker, key):
+    """Fallback (regular session only). Labels the number so it can't be read as today's move."""
     try:
         q = json.loads(http_get(f"https://finnhub.io/api/v1/quote?symbol={ticker}&token={key}"))
-        return q.get("dp")
+        dp, ts = q.get("dp"), q.get("t")
+        if dp is None:
+            return None
+        ny = ZoneInfo("America/New_York")
+        now_ny = dt.datetime.now(ny)
+        if now_ny.weekday() < 5 and dt.time(9, 30) <= now_ny.time() < dt.time(16, 0):
+            return f"Today {dp:+.1f}%"
+        day = dt.datetime.fromtimestamp(ts, ny).strftime("%a") if ts else "Last"
+        return f"Market shut · {day} regular session {dp:+.1f}%"
     except Exception:
         return None
+
+
+def price_move(ticker):
+    try:
+        label = yahoo_move(ticker)
+        if label:
+            return label
+    except Exception as e:
+        print(f"yahoo price failed for {ticker}: {e}", file=sys.stderr)
+    key = os.environ.get("FINNHUB_KEY")
+    return finnhub_change(ticker, key) if key else None
 
 
 # ---------------------------------------------------------------- scoring
@@ -285,9 +379,9 @@ def send_telegram(text, dry_run):
 def fmt_alert(row, tz, change=None, ai=None, locked=False):
     t = dt.datetime.fromisoformat(row["time_utc"]).astimezone(tz).strftime("%H:%M SGT")
     icon = "🚨" if int(row["score"]) >= 8 else "🔴"
-    move = f" · {change:+.1f}% today" if change is not None else ""
+    move = f"📊 {html.escape(change)}\n" if change else ""
     lock = " 🔒paywall" if locked else ""
-    return (f"{icon} <b>{row['ticker']}</b> {row['score']}/10 · {t}{move}\n"
+    return (f"{icon} <b>{row['ticker']}</b> {row['score']}/10 · {t}\n" + move +
             f"<b>{html.escape(re.sub(r'\s+-\s+[^-]{2,60}$', '', row['title'])[:160])}</b>\n"
             + fmt_ai(ai) +
             f"<a href=\"{html.escape(row['url'], quote=True)}\">{html.escape(row['source'][:30])}</a>{lock}")
@@ -420,25 +514,42 @@ def in_quiet_hours(now_local, cfg):
     return (start <= t < end) if start < end else (t >= start or t < end)
 
 
+STATS = {"tries": 0}
+
+
 def collect(cfg, errors):
     """Yield (ticker, item) pairs from every source; record failures in errors."""
     tickers = list(cfg["tickers"])
     out = []
 
     def safe(label, fn, *a):
+        STATS["tries"] += 1
         try:
             return fn(*a)
         except Exception as e:  # one bad source must not kill the run
             errors.append(f"{label}: {e}")
             return []
 
+    # Server mode runs every minute. Spread the Google News queries so company
+    # names run every 2 minutes and the extra queries every 10, which keeps the
+    # request rate polite. On GitHub (no tick) every query runs every time.
+    tick = os.environ.get("NEWSBOT_TICK")
+
+    def due(n, every):
+        return tick is None or int(tick) % every == n % every
+
+    n = 0
     for tk, info in cfg["tickers"].items():
         for name in info["names"]:
-            for it in safe(f"google {name}", google_news, f'"{name}"'):
-                out.append((tk, it))
+            if due(n, 2):
+                for it in safe(f"google {name}", google_news, f'"{name}"'):
+                    out.append((tk, it))
+            n += 1
         for q in info.get("extra_queries", []):
-            for it in safe(f"google {q}", google_news, q):
-                out.append((tk, it))
+            if due(n, 10):
+                for it in safe(f"google {q}", google_news, q):
+                    out.append((tk, it))
+            n += 1
         key = os.environ.get("FINNHUB_KEY")
         if key:
             for it in safe(f"finnhub {tk}", finnhub_news, tk, key):
@@ -523,7 +634,7 @@ def run(dry_run=False):
             continue
         pushed_stories.add(story)
         recent.append({"t": now.isoformat(), "w": sorted(words)})
-        change = finnhub_change(row["ticker"], key_env) if key_env else None
+        change = price_move(row["ticker"])
         ai = None
         if client:
             related = [r["title"] for r in new_rows
@@ -544,8 +655,18 @@ def run(dry_run=False):
     print(f"{len(new_rows)} new items, {len(to_push)} pushed, quiet={quiet}, first_run={first_run}")
     for e in errors:
         print("source error:", e, file=sys.stderr)
-    if errors and len(errors) > 10:
-        send_telegram(f"⚠️ News bot: {len(errors)} sources failed this run. Check GitHub Actions log.", dry_run)
+    # Warn (at most every 12 h) when most sources keep failing for a while,
+    # e.g. a site started blocking the bot. One bad run is ignored.
+    health = load_json(HEALTH_PATH, {})
+    failing = STATS["tries"] > 0 and len(errors) * 2 >= STATS["tries"]
+    health["fail_streak"] = health.get("fail_streak", 0) + 1 if failing else 0
+    if health["fail_streak"] >= 15 and time.time() - health.get("warned_unix", 0) > 12 * 3600:
+        first = errors[0][:150] if errors else ""
+        if send_telegram(f"⚠️ News bot: most news sources have failed for {health['fail_streak']} "
+                         f"runs in a row. First error: {html.escape(first)}", dry_run):
+            health["warned_unix"] = int(time.time())
+    if not dry_run:
+        save_json(HEALTH_PATH, health)
 
 
 def digest(dry_run=False):
@@ -554,7 +675,8 @@ def digest(dry_run=False):
     rows = read_log()
     pending = [r for r in rows if r["action"] == "digest"]
     if not pending:
-        send_telegram("🗞 News digest: nothing notable since the last digest.", dry_run)
+        if send_telegram("🗞 News digest: nothing notable since the last digest.", dry_run) and not dry_run:
+            mark_digest_sent()
         return
     # One entry per story, best first; at most 10 (with synopsis) or 15 lines to stay phone-sized.
     seen_keys, picked = set(), []
@@ -587,11 +709,149 @@ def digest(dry_run=False):
             if r["action"] == "digest":
                 r["action"] = "digested"
         rewrite_log(rows)
+        mark_digest_sent()
+
+
+# ---------------------------------------------------------------- server mode
+def mark_digest_sent():
+    st = load_json(SERVER_PATH, {})
+    st["last_digest_utc"] = dt.datetime.now(UTC).isoformat(timespec="seconds")
+    save_json(SERVER_PATH, st)
+
+
+def digest_due(cfg, now):
+    """True when a digest time has passed since the last digest (within 3 h of it)."""
+    tz = ZoneInfo(cfg["timezone"])
+    last = load_json(SERVER_PATH, {}).get("last_digest_utc")
+    if not last:
+        mark_digest_sent()  # first start: wait for the next digest time
+        return False
+    last = dt.datetime.fromisoformat(last)
+    today = now.astimezone(tz).date()
+    for day in (today - dt.timedelta(days=1), today):
+        for hhmm in cfg.get("digest_times", ["08:27", "21:27"]):
+            slot = dt.datetime.combine(day, dt.time.fromisoformat(hhmm), tz)
+            if slot <= now < slot + dt.timedelta(hours=3) and last < slot:
+                return True
+    return False
+
+
+def git(*args, timeout=120):
+    try:
+        r = subprocess.run(["git", "-C", HERE, *args], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return False, "git timed out"
+    return r.returncode == 0, (r.stdout + r.stderr).strip()
+
+
+def git_sync(prefer):
+    """Save log/state to GitHub. On clashes keep 'ours' (this server) or 'theirs' (GitHub)."""
+    save_json(HEARTBEAT_PATH, {"unix": int(time.time()),
+                               "utc": dt.datetime.now(UTC).isoformat(timespec="seconds")})
+    git("add", "state", "log")
+    if not git("diff", "--cached", "--quiet")[0]:
+        git("commit", "-q", "-m", "newsbot server: update log")
+    ok, out = git("fetch", "-q", "origin")
+    if not ok:
+        return False, "fetch: " + out
+    ok, out = git("merge", "-q", "--no-edit", "-X", prefer, "@{u}")
+    if not ok:
+        git("merge", "--abort")
+        return False, "merge: " + out
+    ok, out = git("push", "-q", "origin", "HEAD")
+    return ok, "" if ok else "push: " + out
+
+
+def loop(dry_run=False):
+    """Server mode: check news every minute until newsbot.py changes on GitHub."""
+    me = os.path.join(HERE, "newsbot.py")
+
+    def code_hash():
+        with open(me, "rb") as f:
+            return hashlib.sha1(f.read()).hexdigest()
+
+    start_code = code_hash()
+    extra = ["--dry-run"] if dry_run else []
+    git("merge", "--abort")              # tidy up if we crashed mid-merge
+    ok, msg = git_sync("theirs")         # after downtime GitHub's copy is the newer one
+    print("server started; first sync", "ok" if ok else "FAILED " + msg, flush=True)
+    last_sync, fails, warned = time.time(), (0 if ok else 1), 0.0
+    while True:
+        try:
+            env = dict(os.environ, NEWSBOT_TICK=str(int(time.time() // 60)))
+            subprocess.run([sys.executable, me, *extra], env=env, timeout=240)
+            cfg = load_json(os.path.join(HERE, "config.json"), None)
+            if cfg and digest_due(cfg, dt.datetime.now(UTC)):
+                subprocess.run([sys.executable, me, "--digest", *extra], env=env, timeout=240)
+            if time.time() - last_sync >= SYNC_EVERY:
+                ok, msg = git_sync("ours")
+                last_sync = time.time()
+                if ok:
+                    fails = 0
+                else:
+                    fails += 1
+                    print("sync failed:", msg, flush=True)
+                    if fails >= 3 and time.time() - warned > 12 * 3600:
+                        send_telegram("⚠️ News bot server can't save its log to GitHub "
+                                      "(GitHub token expired?). Alerts still work.", dry_run)
+                        warned = time.time()
+                if code_hash() != start_code:
+                    print("newsbot.py changed on GitHub; restarting with the new code", flush=True)
+                    return
+        except subprocess.TimeoutExpired:
+            print("a run took over 4 minutes and was stopped", flush=True)
+        except Exception as e:  # keep the server alive whatever happens
+            print("loop error:", repr(e), flush=True)
+        pause()
+
+
+def pause():
+    time.sleep(max(1.0, 62 - time.time() % 60))  # until the next minute, 2 s past
+
+
+def hello():
+    ok = send_telegram("✅ News bot server connected. It now checks news every minute.", False)
+    print("Telegram test message sent." if ok else "Telegram test message FAILED.")
+    sys.exit(0 if ok else 1)
+
+
+def server_check():
+    """GitHub Actions: is the Oracle server alive? Warns once (per 6 h) if it went silent."""
+    hb = load_json(HEARTBEAT_PATH, None)
+    alive = False
+    if hb is None:
+        print("No server set up: GitHub runs the bot.")
+    else:
+        age = time.time() - hb["unix"]
+        alive = age < SERVER_STALE
+        print(f"Server last saved {age / 60:.0f} min ago -> {'alive' if alive else 'SILENT'}")
+        st = load_json(SERVER_PATH, {})
+        if not alive and time.time() - st.get("down_warned_unix", 0) > 6 * 3600:
+            if send_telegram(f"⚠️ News bot server silent for {age / 60:.0f} min. GitHub backup is "
+                             "checking news (5-15 min delay) until it's back.", False):
+                st["down_warned_unix"] = int(time.time())
+                save_json(SERVER_PATH, st)
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as f:
+            f.write(f"alive={'true' if alive else 'false'}\n")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--digest", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--loop", action="store_true")
+    ap.add_argument("--hello", action="store_true")
+    ap.add_argument("--server-check", action="store_true")
     a = ap.parse_args()
-    digest(a.dry_run) if a.digest else run(a.dry_run)
+    if a.loop:
+        loop(a.dry_run)
+    elif a.hello:
+        hello()
+    elif a.server_check:
+        server_check()
+    elif a.digest:
+        digest(a.dry_run)
+    else:
+        run(a.dry_run)
