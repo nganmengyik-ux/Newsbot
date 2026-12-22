@@ -527,6 +527,39 @@ def rewrite_log(rows):
         w.writerows(rows)
 
 
+LOG_KEEP_DAYS = 35  # older rows move to log/archive/news_log_YYYY-MM.csv
+
+
+def rotate_log():
+    """Keep news_log.csv to ~5 weeks so it stays small (GitHub refuses files over
+    100 MB). Older rows are kept in one archive file per month."""
+    rows = read_log()
+    if not rows:
+        return
+    cutoff = (dt.datetime.now(UTC) - dt.timedelta(days=LOG_KEEP_DAYS)).isoformat()
+    movable = [r["time_utc"] for r in rows if r["action"] != "digest"]
+    if not movable or min(movable) >= (dt.datetime.fromisoformat(cutoff)
+                                       - dt.timedelta(days=1)).isoformat():
+        return  # move old rows about once a day, not every run
+    keep, old = [], {}
+    for r in rows:
+        if r["time_utc"] < cutoff and r["action"] != "digest":
+            old.setdefault(r["time_utc"][:7], []).append(r)
+        else:
+            keep.append(r)
+    arch = os.path.join(os.path.dirname(LOG_PATH), "archive")
+    os.makedirs(arch, exist_ok=True)
+    for month, rs in sorted(old.items()):
+        path = os.path.join(arch, f"news_log_{month}.csv")
+        new = not os.path.exists(path)
+        with open(path, "a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=LOG_FIELDS)
+            if new:
+                w.writeheader()
+            w.writerows(rs)
+    rewrite_log(keep)
+
+
 # ---------------------------------------------------------------- main
 def in_quiet_hours(now_local, cfg):
     start, end = (dt.time.fromisoformat(x) for x in cfg["quiet_hours"])
@@ -683,6 +716,7 @@ def run(dry_run=False):
         save_json(SEEN_PATH, seen)
         if new_rows:
             append_log(new_rows)
+        rotate_log()
     print(f"{len(new_rows)} new items, {len(to_push)} pushed, quiet={quiet}, first_run={first_run}")
     for e in errors:
         print("source error:", e, file=sys.stderr)
