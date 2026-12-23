@@ -1,54 +1,6 @@
 [
  {
   "e": [
-   "export",
-   "export controls",
-   "fda"
-  ],
-  "t": "2026-12-22T13:59:05.855536+00:00",
-  "tk": "NVDA",
-  "w": [
-   "after",
-   "approves",
-   "chip",
-   "controls",
-   "controversy",
-   "export",
-   "nvidia"
-  ]
- },
- {
-  "e": [
-   "revenue"
-  ],
-  "t": "2026-12-22T13:59:05.855536+00:00",
-  "tk": "MU",
-  "w": [
-   "boom",
-   "jumped",
-   "memory",
-   "micron",
-   "peaking",
-   "revenue"
-  ]
- },
- {
-  "e": [
-   "fda",
-   "priority review"
-  ],
-  "t": "2026-12-22T13:59:05.855536+00:00",
-  "tk": "MRNA",
-  "w": [
-   "intismeran",
-   "merck",
-   "moderna",
-   "priority",
-   "review"
-  ]
- },
- {
-  "e": [
    "ban",
    "export",
    "export ban"
@@ -87,6 +39,31 @@
    "surges",
    "today",
    "zcash"
+  ]
+ },
+ {
+  "e": [
+   "export",
+   "s&p 500"
+  ],
+  "t": "2026-12-23T02:29:44.074798+00:00",
+  "tk": "SPCX",
+  "w": [
+   "ahead",
+   "chip",
+   "cohr",
+   "data",
+   "drop",
+   "export",
+   "focus",
+   "futures",
+   "gain",
+   "infq",
+   "jitters",
+   "nasdaq",
+   "nvda",
+   "spcx",
+   "while"
   ]
  }
 ]
