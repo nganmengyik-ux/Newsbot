@@ -123,5 +123,29 @@
    "stock",
    "vaccine"
   ]
+ },
+ {
+  "e": [
+   "s&p 500"
+  ],
+  "t": "2026-12-23T06:23:08.308113+00:00",
+  "tk": "SPCX",
+  "w": [
+   "aglt",
+   "amid",
+   "chip",
+   "cohr",
+   "data",
+   "eyes",
+   "focus",
+   "futures",
+   "inflation",
+   "kodk",
+   "nasdaq",
+   "overnight",
+   "selloff",
+   "slip",
+   "spcx"
+  ]
  }
 ]
