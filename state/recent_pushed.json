@@ -1,31 +1,6 @@
 [
  {
   "e": [
-   "export",
-   "s&p 500"
-  ],
-  "t": "2026-12-23T02:29:44.074798+00:00",
-  "tk": "SPCX",
-  "w": [
-   "ahead",
-   "chip",
-   "cohr",
-   "data",
-   "drop",
-   "export",
-   "focus",
-   "futures",
-   "gain",
-   "infq",
-   "jitters",
-   "nasdaq",
-   "nvda",
-   "spcx",
-   "while"
-  ]
- },
- {
-  "e": [
    "ban",
    "export",
    "export controls"
@@ -158,6 +133,67 @@
    "psilocybin",
    "treatment",
    "vaccine"
+  ]
+ },
+ {
+  "e": [
+   "phase 3",
+   "s&p 500",
+   "succeeds in"
+  ],
+  "t": "2026-12-23T14:35:58.476869+00:00",
+  "tk": "MRNA",
+  "w": [
+   "after",
+   "cancer",
+   "leads",
+   "melanoma",
+   "merck",
+   "moderna",
+   "personalized",
+   "phase",
+   "succeeds",
+   "trial",
+   "vaccine",
+   "with"
+  ]
+ },
+ {
+  "e": [
+   "merger",
+   "price target"
+  ],
+  "t": "2026-12-23T14:35:58.476869+00:00",
+  "tk": "SPCX",
+  "w": [
+   "2027",
+   "expects",
+   "ives",
+   "merger",
+   "price",
+   "raises",
+   "spacex",
+   "still",
+   "stock",
+   "target",
+   "tesla"
+  ]
+ },
+ {
+  "e": [
+   "acquisition"
+  ],
+  "t": "2026-12-23T14:35:58.476869+00:00",
+  "tk": "NVDA",
+  "w": [
+   "acquisition",
+   "elon",
+   "fact",
+   "gpus",
+   "musk",
+   "nvidia",
+   "speculation",
+   "trillion"
   ]
  }
 ]
