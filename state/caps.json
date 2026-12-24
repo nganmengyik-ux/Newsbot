@@ -1,0 +1,42 @@
+{
+ "AGLT": {
+  "cap": 3829.861737,
+  "industry": "Machinery",
+  "t": 1798126783
+ },
+ "ASST": {
+  "cap": 1409.195118,
+  "industry": "Health Care",
+  "t": 1798126788
+ },
+ "CXM": {
+  "cap": 1378.375534,
+  "industry": "Technology",
+  "t": 1798126788
+ },
+ "CYPH": {
+  "cap": 160.890403,
+  "industry": "Biotechnology",
+  "t": 1798126788
+ },
+ "EROC": {
+  "cap": 1742.036645,
+  "industry": "Electrical Equipment",
+  "t": 1798126788
+ },
+ "QMCO": {
+  "cap": 747.634768,
+  "industry": "Technology",
+  "t": 1798126788
+ },
+ "RPD": {
+  "cap": 1383.737164,
+  "industry": "Technology",
+  "t": 1798126788
+ },
+ "XE": {
+  "cap": 3959.13,
+  "industry": "Electrical Equipment",
+  "t": 1798126785
+ }
+}

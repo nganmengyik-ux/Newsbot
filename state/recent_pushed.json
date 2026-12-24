@@ -1,26 +1,6 @@
 [
  {
   "e": [
-   "halted"
-  ],
-  "t": "2026-12-24T03:14:02.433864+00:00",
-  "tk": "SPCX",
-  "w": [
-   "according",
-   "aircraft",
-   "feed",
-   "halted",
-   "intrudes",
-   "launch",
-   "rocket",
-   "seconds",
-   "spacex",
-   "spare",
-   "with"
-  ]
- },
- {
-  "e": [
    "export",
    "export controls",
    "secondary"
