@@ -80,3 +80,27 @@ Server commands:
 - `sudo systemctl status newsbot`: is it running?
 - `journalctl -u newsbot -n 50`: show the last 50 log lines.
 - Re-run `bash setup.sh` to change your keys.
+
+## Breakout alerts for ANY US stock (up 7%+ on news)
+
+`breakouts.py` runs after each news check. It scans every Nasdaq/NYSE common stock
+(about 5,600, no ETFs, warrants or preferreds) and sends a 🚀 alert when one is up
+7%+ versus the previous close **and** has fresh company news that explains it
+(trial results, FDA, earnings, takeover, contract, analyst call...). It sends a short
+update at +20% and +50%. Moves with no clear news are logged and re-checked every
+15 minutes for 3 hours, and only sent if news turns up.
+
+Filters (change them in `config.json` under `"breakouts"`):
+- price at least $5, at least $20M traded the day before, market cap at least $2B
+  (`min_market_cap_musd`, needs the Finnhub key)
+- in pre-market, after-hours and overnight, at least $1M traded in the session so far
+- at most 10 alerts a day; between 01:00 and 08:30 SGT they arrive silently
+
+Setup: add two GitHub secrets, `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY`, from a free
+Alpaca paper account (app.alpaca.markets, Home, API keys). Without them the scan is skipped.
+
+Data limits: outside regular hours prices are 15 minutes delayed (free plan); in
+regular hours Alpaca's live IEX price is used, and Yahoo's live price when it answers.
+GitHub adds its own 5-15 minute delay; the Oracle server removes that part.
+
+Every candidate, sent or not, goes to `log/breakouts.csv`.

@@ -845,6 +845,9 @@ def loop(dry_run=False):
         try:
             env = dict(os.environ, NEWSBOT_TICK=str(int(time.time() // 60)))
             subprocess.run([sys.executable, me, *extra], env=env, timeout=240)
+            brk = os.path.join(HERE, "breakouts.py")   # market-wide breakout scan
+            if os.path.exists(brk):
+                subprocess.run([sys.executable, brk, *extra], env=env, timeout=170)
             cfg = load_json(os.path.join(HERE, "config.json"), None)
             if cfg and digest_due(cfg, dt.datetime.now(UTC)):
                 subprocess.run([sys.executable, me, "--digest", *extra], env=env, timeout=240)

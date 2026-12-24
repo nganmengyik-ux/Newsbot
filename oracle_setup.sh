@@ -70,6 +70,9 @@ print(ids[-1] if ids else "")' 2>/dev/null || true)
   ask FINNHUB "Finnhub API key (finnhub.io dashboard; Enter to skip)" secret
   ask ANTHROPIC "Anthropic API key for the AI synopsis (starts sk-ant-; Enter to skip)" secret
   ask SEC "Your name and email for SEC filings, e.g. Jane Tan jane@mail.com (Enter to skip)"
+  ask ALP_ID "Alpaca API key ID for the all-stock breakout scan (Enter to skip)" secret
+  ALP_SECRET=""
+  [ -n "$ALP_ID" ] && ask ALP_SECRET "Alpaca API secret key" secret
 
   while :; do
     ask GH_TOKEN "GitHub token (lets the server save the news log to your repo)" secret
@@ -85,6 +88,8 @@ TELEGRAM_CHAT_ID=$TG_CHAT
 FINNHUB_KEY=$FINNHUB
 ANTHROPIC_API_KEY=$ANTHROPIC
 SEC_CONTACT="$SEC"
+ALPACA_KEY_ID=$ALP_ID
+ALPACA_SECRET_KEY=$ALP_SECRET
 ENV
   printf 'https://%s:%s@github.com\n' "$OWNER" "$GH_TOKEN" > "$CRED_FILE"
   chmod 600 "$ENV_FILE" "$CRED_FILE"
