@@ -57,6 +57,18 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python newsbot.py
 
+      - name: Scan all US stocks for news breakouts (needs the ALPACA secrets)
+        if: (steps.server.outputs.alive != 'true' && github.event.schedule == '*/5 * * * *') || (github.event_name == 'workflow_dispatch' && !inputs.digest)
+        continue-on-error: true
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python breakouts.py
+
       - name: Send digest
         if: (steps.server.outputs.alive != 'true' && (github.event.schedule == '27 0 * * *' || github.event.schedule == '27 13 * * *')) || (github.event_name == 'workflow_dispatch' && inputs.digest)
         env:
