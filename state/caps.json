@@ -24,6 +24,21 @@
   "industry": "Electrical Equipment",
   "t": 1798126788
  },
+ "GLXY": {
+  "cap": 3691.502267,
+  "industry": "Financial Services",
+  "t": 1798129543
+ },
+ "IREN": {
+  "cap": 5236.569922,
+  "industry": "Technology",
+  "t": 1798129548
+ },
+ "MSTR": {
+  "cap": 25979.015696,
+  "industry": "Technology",
+  "t": 1798129550
+ },
  "QMCO": {
   "cap": 747.634768,
   "industry": "Technology",
