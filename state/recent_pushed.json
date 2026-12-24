@@ -1,52 +1,6 @@
 [
  {
   "e": [
-   "export",
-   "export controls",
-   "secondary"
-  ],
-  "t": "2026-12-24T07:37:13.903859+00:00",
-  "tk": "NVDA",
-  "w": [
-   "alert",
-   "billions",
-   "bonds",
-   "cancellations",
-   "chip",
-   "collateralized",
-   "controls",
-   "export",
-   "flood",
-   "gpus",
-   "high",
-   "market",
-   "nvidia",
-   "secondary",
-   "trigger",
-   "wave"
-  ]
- },
- {
-  "e": [
-   "contract"
-  ],
-  "t": "2026-12-24T07:37:13.903859+00:00",
-  "tk": "NVDA",
-  "w": [
-   "contracts",
-   "jumps",
-   "leads",
-   "million",
-   "nvidia",
-   "options",
-   "scan",
-   "tesla",
-   "volume",
-   "with"
-  ]
- },
- {
-  "e": [
    "buyout"
   ],
   "t": "2026-12-24T09:21:31.503118+00:00",
