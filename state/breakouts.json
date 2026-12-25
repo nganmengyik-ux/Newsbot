@@ -1,14 +1,5 @@
 {
- "alerts": {
-  "USAR": {
-   "7": {
-    "move": 9.621993127147753,
-    "price": 6.38,
-    "pushed": true,
-    "unix": 1798143929
-   }
-  }
- },
+ "alerts": {},
  "pending": {},
  "pushes": {
   "2026-12-24": 6
