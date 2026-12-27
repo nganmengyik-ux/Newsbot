@@ -1,44 +1,6 @@
 [
  {
   "e": [
-   "revenue"
-  ],
-  "t": "2026-12-27T01:49:33.507185+00:00",
-  "tk": "SPCX",
-  "w": [
-   "bets",
-   "compute",
-   "everything",
-   "nasdaq",
-   "revenue",
-   "rklb",
-   "rocket",
-   "single",
-   "spacex",
-   "spcx",
-   "surges"
-  ]
- },
- {
-  "e": [
-   "earnings",
-   "forecast",
-   "s&p 500"
-  ],
-  "t": "2026-12-27T01:49:33.507185+00:00",
-  "tk": "MU",
-  "w": [
-   "2027",
-   "drive",
-   "earnings",
-   "forecast",
-   "growth",
-   "micron",
-   "nvidia"
-  ]
- },
- {
-  "e": [
    "merger",
    "merger talks"
   ],
