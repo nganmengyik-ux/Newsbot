@@ -1,26 +1,6 @@
 [
  {
   "e": [
-   "explosion"
-  ],
-  "t": "2026-12-26T14:08:25.711402+00:00",
-  "tk": "ANT",
-  "w": [
-   "anthropic",
-   "apollo",
-   "chinese",
-   "claude",
-   "explosion",
-   "hidden",
-   "nuclear",
-   "photograph",
-   "possible",
-   "spots",
-   "years"
-  ]
- },
- {
-  "e": [
    "revenue"
   ],
   "t": "2026-12-27T01:49:33.507185+00:00",
@@ -55,6 +35,27 @@
    "growth",
    "micron",
    "nvidia"
+  ]
+ },
+ {
+  "e": [
+   "merger",
+   "merger talks"
+  ],
+  "t": "2026-12-27T02:31:10.237129+00:00",
+  "tk": "SPCX",
+  "w": [
+   "analysts",
+   "around",
+   "expect",
+   "merger",
+   "news",
+   "prospects",
+   "resuming",
+   "spacex",
+   "talks",
+   "tesla",
+   "year"
   ]
  }
 ]
