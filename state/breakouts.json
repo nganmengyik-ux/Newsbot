@@ -1,27 +1,5 @@
 {
- "alerts": {
-  "UUUU": {
-   "7": {
-    "move": 7.859259259259255,
-    "price": 7.2805,
-    "pushed": false,
-    "unix": 1798427354
-   }
-  }
- },
- "pending": {
-  "BOOT": {
-   "first": 1798488792,
-   "last": 1798488792,
-   "move": 7.428753320482118,
-   "why": "news"
-  },
-  "USAR": {
-   "first": 1798486498,
-   "last": 1798491107,
-   "move": 15.178016681373862,
-   "why": "news"
-  }
- },
+ "alerts": {},
+ "pending": {},
  "pushes": {}
 }
