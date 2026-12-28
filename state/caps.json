@@ -9,6 +9,11 @@
   "industry": "Health Care",
   "t": 1798126788
  },
+ "BOOT": {
+  "cap": 3788.000666,
+  "industry": "Retail",
+  "t": 1798488798
+ },
  "CXM": {
   "cap": 1378.375534,
   "industry": "Technology",
