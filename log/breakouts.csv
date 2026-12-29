@@ -27,3 +27,4 @@ time_utc,ticker,name,session,ref_close,price,move_pct,milestone,data,session_dol
 2026-12-28T19:34:58Z,USAR,USA Rare Earth,regular,6.09,7.02,15.2,7,live price (Yahoo),613430998,318061668,2190,sector_or_market_move,False,no,no clear company news yet,,
 2026-12-28T20:13:12Z,BOOT,Boot Barn,regular,126.67,136.08,7.4,7,live price (Yahoo),92464274,67943634,3788,none,False,no,no clear company news yet,,
 2026-12-29T04:58:23Z,CYPH,Cypherpunk Technologies,overnight,13.73,15.18,10.6,7,price 15 min delayed,79300,33188238,,,,no,thin overnight trading ($79K),,
+2026-12-29T11:07:15Z,AGLT,Agility Robotics,pre,15.86,17.17,8.3,7,live price (Yahoo),1992590,108019954,3829,none,False,no,no clear company news yet,,
