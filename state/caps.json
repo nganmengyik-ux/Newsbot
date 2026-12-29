@@ -39,6 +39,11 @@
   "industry": "Electrical Equipment",
   "t": 1798132241
  },
+ "IONQ": {
+  "cap": 14358.596656,
+  "industry": "Semiconductors",
+  "t": 1798554237
+ },
  "IREN": {
   "cap": 5236.569922,
   "industry": "Technology",
@@ -68,6 +73,11 @@
   "cap": 2190.88,
   "industry": "Metals & Mining",
   "t": 1798139441
+ },
+ "UTI": {
+  "cap": 1460.118217,
+  "industry": "Diversified Consumer Services",
+  "t": 1798554240
  },
  "UUUU": {
   "cap": 1549.71,

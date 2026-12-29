@@ -1,12 +1,24 @@
 {
- "alerts": {},
- "pending": {
-  "AGLT": {
-   "first": 1798542435,
-   "last": 1798544897,
-   "move": 8.259773013871396,
-   "why": "news"
+ "alerts": {
+  "IONQ": {
+   "7": {
+    "move": 8.8941494758201,
+    "price": 32.2,
+    "pushed": true,
+    "unix": 1798554235
+   }
+  },
+  "UTI": {
+   "7": {
+    "move": 5.518518518518523,
+    "price": 28.49,
+    "pushed": false,
+    "unix": 1798554235
+   }
   }
  },
- "pushes": {}
+ "pending": {},
+ "pushes": {
+  "2026-12-29": 1
+ }
 }

@@ -28,3 +28,5 @@ time_utc,ticker,name,session,ref_close,price,move_pct,milestone,data,session_dol
 2026-12-28T20:13:12Z,BOOT,Boot Barn,regular,126.67,136.08,7.4,7,live price (Yahoo),92464274,67943634,3788,none,False,no,no clear company news yet,,
 2026-12-29T04:58:23Z,CYPH,Cypherpunk Technologies,overnight,13.73,15.18,10.6,7,price 15 min delayed,79300,33188238,,,,no,thin overnight trading ($79K),,
 2026-12-29T11:07:15Z,AGLT,Agility Robotics,pre,15.86,17.17,8.3,7,live price (Yahoo),1992590,108019954,3829,none,False,no,no clear company news yet,,
+2026-12-29T14:23:55Z,IONQ,IonQ,pre,29.57,32.20,8.9,7,live price (Yahoo),87168423,701759823,14358,index_inclusion,True,yes,breakout,"IonQ to Join S&P MidCap 400 on Jan. 4, Replacing Equitable - TOKENPOST",https://news.google.com/rss/articles/CBMiWkFVX3lxTFBfNVlXNnEtZG9TQkZmaTA4VS1jU3lnd19oNVU3Q1RweGItSlVXanNwUUtTQ3ZXekZtWlVVLWV4ekhDSFZxQk83ZFNNdE1KRHc3eUM0YS02QllKQQ?oc=5
+2026-12-29T14:23:55Z,UTI,Universal Technical Institute,pre,27.00,28.49,5.5,7,live price (Yahoo),1832434,40724748,1460,,,no,market cap $1.5B below $2.0B,,
