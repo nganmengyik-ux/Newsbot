@@ -1,12 +1,5 @@
 {
  "alerts": {},
- "pending": {
-  "CYPH": {
-   "first": 1798520303,
-   "last": 1798520303,
-   "move": 10.560815731973783,
-   "why": "thin"
-  }
- },
+ "pending": {},
  "pushes": {}
 }
