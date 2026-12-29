@@ -4,6 +4,11 @@
   "industry": "Machinery",
   "t": 1798126783
  },
+ "ALOY": {
+  "cap": 321.860016,
+  "industry": "Metals & Mining",
+  "t": 1798557064
+ },
  "ASST": {
   "cap": 1409.195118,
   "industry": "Health Care",
@@ -59,10 +64,20 @@
   "industry": "Technology",
   "t": 1798129550
  },
+ "QBTS": {
+  "cap": 3488.978436,
+  "industry": "Technology",
+  "t": 1798557070
+ },
  "QMCO": {
   "cap": 747.634768,
   "industry": "Technology",
   "t": 1798126788
+ },
+ "RGTI": {
+  "cap": 3695.200864,
+  "industry": "Semiconductors",
+  "t": 1798557067
  },
  "RPD": {
   "cap": 1383.737164,
@@ -83,6 +98,11 @@
   "cap": 1549.71,
   "industry": "Energy",
   "t": 1798427362
+ },
+ "VOYG": {
+  "cap": 1423.29,
+  "industry": "Aerospace & Defense",
+  "t": 1798557070
  },
  "XE": {
   "cap": 3959.13,
