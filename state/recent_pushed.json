@@ -1,23 +1,6 @@
 [
  {
   "e": [
-   "merger"
-  ],
-  "t": "2026-12-28T14:28:49.914766+00:00",
-  "tk": "SPCX",
-  "w": [
-   "emerge",
-   "merger",
-   "paths",
-   "paused",
-   "revival",
-   "spacex",
-   "tesla",
-   "tsla"
-  ]
- },
- {
-  "e": [
    "fda",
    "priority review"
   ],
@@ -67,6 +50,21 @@
    "this",
    "vaccine",
    "year"
+  ]
+ },
+ {
+  "e": [
+   "investigation"
+  ],
+  "t": "2026-12-29T03:01:59.586780+00:00",
+  "tk": "NVDA",
+  "w": [
+   "around",
+   "deepen",
+   "huang",
+   "investigations",
+   "jensen",
+   "nvidia"
   ]
  }
 ]
