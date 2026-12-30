@@ -49,6 +49,11 @@
   "industry": "Electrical Equipment",
   "t": 1798126788
  },
+ "ESTC": {
+  "cap": 8328.048154,
+  "industry": "Technology",
+  "t": 1798646930
+ },
  "FSLY": {
   "cap": 3275.583889,
   "industry": "Technology",
@@ -89,6 +94,11 @@
   "industry": "Technology",
   "t": 1798129550
  },
+ "OKTA": {
+  "cap": 40411.60544,
+  "industry": "Technology",
+  "t": 1798646925
+ },
  "QBTS": {
   "cap": 3488.978436,
   "industry": "Technology",
@@ -103,6 +113,11 @@
   "cap": 30070.174904,
   "industry": "Technology",
   "t": 1798644073
+ },
+ "RDWR": {
+  "cap": 2056.992108,
+  "industry": "Technology",
+  "t": 1798646925
  },
  "RGTI": {
   "cap": 3695.200864,
