@@ -41,3 +41,5 @@ time_utc,ticker,name,session,ref_close,price,move_pct,milestone,data,session_dol
 2026-12-29T22:14:06Z,SGLY,Compower,post,6.21,7.76,25.0,20,live price (Yahoo),9716696,90508030,,,,no,update (first alert not sent),,
 2026-12-30T10:48:23Z,BBIO,BridgeBio Pharma,pre,87.26,94.06,7.8,7,price 15 min delayed,13920,126507977,,,,no,thin pre trading ($14K),,
 2026-12-30T11:26:26Z,CYPH,Cypherpunk Technologies,pre,16.05,17.70,10.3,7,price 15 min delayed,290971,48139262,,,,no,thin pre trading ($291K),,
+2026-12-30T12:02:07Z,DD,DuPont de Nemours,pre,153.12,167.61,9.5,7,price 15 min delayed,18604,82877118,,,,no,thin pre trading ($19K),,
+2026-12-30T12:02:07Z,KRC,Kilroy Realty,pre,33.99,36.41,7.1,7,price 15 min delayed,64661,43586260,,,,no,thin pre trading ($65K),,
