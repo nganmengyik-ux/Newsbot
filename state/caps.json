@@ -9,10 +9,25 @@
   "industry": "Metals & Mining",
   "t": 1798557064
  },
+ "ARQQ": {
+  "cap": 434.997436,
+  "industry": "Technology",
+  "t": 1798644072
+ },
  "ASST": {
   "cap": 1409.195118,
   "industry": "Health Care",
   "t": 1798126788
+ },
+ "AVPT": {
+  "cap": 3985.154678,
+  "industry": "Technology",
+  "t": 1798644075
+ },
+ "BB": {
+  "cap": 10967.934194,
+  "industry": "Technology",
+  "t": 1798644077
  },
  "BOOT": {
   "cap": 3788.000666,
@@ -33,6 +48,11 @@
   "cap": 1742.036645,
   "industry": "Electrical Equipment",
   "t": 1798126788
+ },
+ "FSLY": {
+  "cap": 3275.583889,
+  "industry": "Technology",
+  "t": 1798644083
  },
  "GLXY": {
   "cap": 3691.502267,
@@ -79,6 +99,11 @@
   "industry": "Technology",
   "t": 1798126788
  },
+ "RBRK": {
+  "cap": 30070.174904,
+  "industry": "Technology",
+  "t": 1798644073
+ },
  "RGTI": {
   "cap": 3695.200864,
   "industry": "Semiconductors",
@@ -88,6 +113,11 @@
   "cap": 1383.737164,
   "industry": "Technology",
   "t": 1798126788
+ },
+ "S": {
+  "cap": 12083.106023,
+  "industry": "Technology",
+  "t": 1798644079
  },
  "SGLY": {
   "cap": 2.374345,
