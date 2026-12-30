@@ -1,5 +1,5 @@
 {
- "date": "2026-12-29",
+ "date": "2026-12-30",
  "symbols": {
   "A": "Agilent Technologies",
   "AA": "Alcoa",
@@ -2182,6 +2182,7 @@
   "GLQ": "Clough Global Equity Fund Clough Global Equity Fund",
   "GLRE": "Greenlight Reinsurance",
   "GLSI": "Greenwich LifeSciences",
+  "GLTK": "GlobalTech",
   "GLU": "Gabelli Global Utility",
   "GLUE": "Monte Rosa Therapeutics",
   "GLV": "Clough Global Dividend and Income Fund",
@@ -3015,7 +3016,6 @@
   "LOAR": "Loar",
   "LOB": "Live Oak Bancshares",
   "LOBO": "LOBO TECHNOLOGIES LTD.",
-  "LOCL": "Local Bounti",
   "LOCO": "El Pollo Loco",
   "LODE": "Comstock",
   "LOGI": "Logitech International",
@@ -4503,6 +4503,7 @@
   "SEED": "Origin Agritech",
   "SEER": "Seer",
   "SEG": "Seaport Entertainment",
+  "SEGG": "Sports Entertainment Gaming Global",
   "SEI": "Solaris Energy Infrastructure",
   "SEIC": "SEI Investments",
   "SELF": "Global Self Storage",
