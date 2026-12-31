@@ -74,6 +74,11 @@
   "industry": "Electrical Equipment",
   "t": 1798132241
  },
+ "HBM": {
+  "cap": 11707.81583,
+  "industry": "Metals & Mining",
+  "t": 1798703087
+ },
  "IONQ": {
   "cap": 14358.596656,
   "industry": "Semiconductors",
