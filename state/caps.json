@@ -54,6 +54,11 @@
   "industry": "Technology",
   "t": 1798646930
  },
+ "FCX": {
+  "cap": 72851.703162,
+  "industry": "Metals & Mining",
+  "t": 1798689378
+ },
  "FSLY": {
   "cap": 3275.583889,
   "industry": "Technology",
@@ -148,6 +153,11 @@
   "cap": 16132.021452,
   "industry": "Technology",
   "t": 1798649501
+ },
+ "SCCO": {
+  "cap": 120237.566954,
+  "industry": "Metals & Mining",
+  "t": 1798689381
  },
  "SGLY": {
   "cap": 2.374345,
