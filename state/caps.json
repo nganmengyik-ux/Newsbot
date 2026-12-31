@@ -189,6 +189,11 @@
   "industry": "Technology",
   "t": 1798635033
  },
+ "SLS": {
+  "cap": 2029.045536,
+  "industry": "Biotechnology",
+  "t": 1798748205
+ },
  "USAR": {
   "cap": 2190.88,
   "industry": "Metals & Mining",
