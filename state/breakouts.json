@@ -61,6 +61,14 @@
     "pushed": true,
     "unix": 1798748195
    }
+  },
+  "WNW": {
+   "7": {
+    "move": 38.857142857142854,
+    "price": 7.29,
+    "pushed": false,
+    "unix": 1798752308
+   }
   }
  },
  "pending": {
