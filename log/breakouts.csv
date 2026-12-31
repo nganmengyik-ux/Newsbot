@@ -78,3 +78,5 @@ time_utc,ticker,name,session,ref_close,price,move_pct,milestone,data,session_dol
 2026-12-31T08:36:14Z,JLHL,Julong,overnight,19.12,20.72,8.4,7,price 15 min delayed,670464,150122018,,,,no,thin overnight trading ($670K),,
 2026-12-31T09:24:19Z,JLHL,Julong,pre,19.12,23.67,23.8,20,live price (Yahoo),1189332,150122018,264,,,no,market cap $264M below $2.0B,,
 2026-12-31T09:24:19Z,CYPH,Cypherpunk Technologies,pre,19.95,21.64,8.5,7,price 15 min delayed,51195,79925525,,,,no,thin pre trading ($51K),,
+2026-12-31T10:10:46Z,JLHL,Julong,pre,19.12,22.88,19.7,7,live price (Yahoo),4303227,150122018,264,,,no,market cap $264M below $2.0B,,
+2026-12-31T10:10:46Z,MSTR,Strategy,pre,62.42,66.83,7.1,7,live price (Yahoo),11004512,1827901474,25979,sector_or_market_move,False,no,no clear company news yet,"Why Strategy, Coinbase and Robinhood stocks are soaring today - Invezz",https://news.google.com/rss/articles/CBMioAFBVV95cUxQa3ZTdEhheHU4Q2hJaUhuY1poaUhIUUVsRG91M2FmMzlod0VCVWxPTHRuVjFRT2M3VmZGYVYwVlJNRjA1Y3RrbmtwazlmTUdEdXFMVjFCYkU4bUozdktPMks4ODV5WFVMbHlZQk9iMnNwQ3R1TnlBZXQxVXU2QndMQTZNUGhJWGx5cThtblh0N1F1SWFoRmxxSmFfd0FOUUhI?oc=5
